@@ -60,36 +60,5 @@ A secure web-based electronic voting system built with Node.js, Express, and MyS
 - **Frontend:** HTML, CSS, JavaScript, Bootstrap
 - **Security:** JWT, Express Sessions, Input Validation
 
-## 📁 Project Structure
 
-```
-MAINVOTING/
-├── server.js              # Main server file
-├── package.json           # Dependencies
-├── config.env            # Environment variables
-├── evoting.sql           # Database schema
-├── setup-database.js     # Database setup script
-├── *.html               # Frontend pages
-├── css/                 # Stylesheets
-├── js/                  # JavaScript files
-└── images/              # Assets
-```
-
-## 🔧 Configuration
-
-Update `config.env` with your database credentials:
-```env
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_password
-DB_NAME=evoting
-PORT=3000
-```
-
-## 📜 License
-
-MIT License
-
----
-
-**Developed by:** Rakshith PR, Yathish Shetty
+**Developed by:** pranav n a
