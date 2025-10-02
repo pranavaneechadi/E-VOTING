@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vote Ballot</title>
+  <!-- Bootstrap -->
+  <link href="css/bootstrap.min.css" rel="stylesheet">
+  <link href='http://fonts.googleapis.com/css?family=Ubuntu' rel='stylesheet' type='text/css'>
+  <link href='http://fonts.googleapis.com/css?family=Raleway' rel='stylesheet' type='text/css'>
+  <link href='http://fonts.googleapis.com/css?family=Oswald' rel='stylesheet' type='text/css'>
+  <link href='http://fonts.googleapis.com/css?family=Roboto+Condensed' rel='stylesheet' type='text/css'>
+  <style>
+    /* Your CSS styles */
+    body {
+      font-size: 16px; /* Increase body font size */
+    }
+    .photo img, .logo img {
+      max-width: 150px; /* Increase max-width for photos and logos */
+      height: auto; /* Maintain aspect ratio */
+    }
+    .container {
+      margin-top: 15px; /* Increase margin top */
+      margin-bottom: 10px; /* Increase margin bottom */
+    }
+    .table th, .table td {
+      padding: 20px; /* Increase padding for table cells */
+      font-size: 18px; /* Increase font size for table cells */
+      text-align: center; /* Align content horizontally in the middle */
+      vertical-align: middle; /* Align content vertically in the middle */
+    }
+    .vote-button {
+      margin-top: 20px; /* Increase margin top for vote buttons */
+      font-size: 18px; /* Increase font size for vote buttons */
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    .fadeIn {
+      animation: fadeIn 1s ease-in-out;
+    }
+    @keyframes slideIn {
+      from {
+        transform: translateY(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .slideIn {
+      animation: slideIn 1s ease-in-out;
+    }
+    /* Navbar styling */
+    header {
+      background-color: #343a40; /* Dark background color */
+      padding: 15px 0; /* Add padding to the top and bottom */
+    }
+    .navbar-brand {
+      font-size: 28px; /* Increase font size */
+      color: #ffffff; /* White text color */
+      font-weight: bold; /* Bold font weight */
+    }
+    .navbar-toggler {
+      border-color: #ffffff; /* White border color */
+    }
+    .navbar-nav .nav-link {
+      color: #ffffff; /* White text color for links */
+    }
+    .navbar-nav .nav-link:hover {
+      color: #ffffff; /* White text color for links on hover */
+    }
+    .navbar-btn {
+      margin-left: 10px; /* Adjust margin */
+    }
+    /* Sign Out button styling */
+    .navbar-btn .btn-success {
+      background-color: #28a745; /* Green background color */
+      border-color: #28a745; /* Green border color */
+      font-weight: bold; /* Bold font weight */
+    }
+    .navbar-btn .btn-success:hover {
+      background-color: #218838; /* Darker green background color on hover */
+      border-color: #1e7e34; /* Darker green border color on hover */
+    }
+
+    .loading {
+      text-align: center;
+      padding: 50px;
+    }
+
+    .glyphicon-refresh-animate {
+      animation: spin 2s infinite linear;
+    }
+
+    @keyframes spin {
+      from { transform: scale(1) rotate(0deg); }
+      to { transform: scale(1) rotate(360deg); }
+    }
+
+    .vote-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand">🗳️ Voter Dashboard - Be smart do your part, VOTE!</a>
+     
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" href="nomination.html">
+              <span class="glyphicon glyphicon-list"></span> View Candidates
+            </a>
+          </li>
+        </ul>
+        <button id="signOutBtn" class="btn btn-success navbar-right navbar-btn">
+          <span class="glyphicon glyphicon-log-out"></span>
+          <span class="normalFont"><strong>Sign Out</strong></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="container">
+  <!-- Your HTML content -->
+  <div class="mt-4">
+    <div id="candidatesContainer">
+      <div class="loading">
+        <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+        <p>Loading candidates...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Vote confirmation modal -->
+<div class="modal fade" id="voteModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Confirm Your Vote</h4>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to vote for <strong id="selectedCandidate"></strong>?</p>
+        <p class="text-warning"><strong>Note:</strong> Once you vote, you cannot change your choice.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-success" id="confirmVoteBtn">
+          <span class="glyphicon glyphicon-ok"></span> Confirm Vote
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Vote result modal -->
+<div class="modal fade" id="resultModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title" id="resultTitle">Vote Result</h4>
+      </div>
+      <div class="modal-body text-center" id="resultBody">
+        <!-- Content will be dynamically added -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="window.location.href='/'">
+          <span class="glyphicon glyphicon-home"></span> Go Home
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Your JavaScript code -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="js/bootstrap.min.js"></script>
+
+<script>
+$(document).ready(function() {
+  let selectedParty = null;
+
+  // Check if user is authenticated (session-based check via API call)
+  checkAuthentication();
+
+  // Load candidates
+  loadCandidates();
+
+  // Sign out functionality
+  $('#signOutBtn').on('click', function() {
+    $.post('/api/voter/logout', function() {
+      window.location.href = '/';
+    });
+  });
+
+  // Vote confirmation
+  $('#confirmVoteBtn').on('click', function() {
+    if (selectedParty) {
+      submitVote(selectedParty);
+    }
+  });
+
+  function loadCandidates() {
+    $.ajax({
+      url: '/api/candidates',
+      method: 'GET',
+      success: function(response) {
+        if (response.success) {
+          displayCandidates(response.candidates);
+        } else {
+          showError('Failed to load candidates');
+        }
+      },
+      error: function() {
+        showError('Failed to load candidates');
+      }
+    });
+  }
+
+  function displayCandidates(candidates) {
+    let html = `
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>NAME</th>
+              <th class="photo">PHOTO</th>
+              <th class="logo">LOGO</th>
+              <th>Vote</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+
+    candidates.forEach(function(candidate, index) {
+      html += `
+        <tr class="row-height fadeIn">
+          <td>${candidate.id}</td>
+          <td>${candidate.name}</td>
+          <td class="photo"><img src="${candidate.image_url}" alt="Photo"></td>
+          <td class="logo"><img src="${candidate.logo_url}" alt="Logo"></td>
+          <td>
+            <button class="btn btn-success btn-sm vote-button slideIn" 
+                    data-party="${candidate.party_affiliation}"
+                    data-name="${candidate.name}">
+              Vote
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+
+    html += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    $('#candidatesContainer').html(html);
+
+    // Animate rows on page load
+    setTimeout(() => {
+      $('.fadeIn').addClass('slideIn');
+    }, 300);
+
+    // Handle vote button click event
+    $('.vote-button').on('click', function() {
+      selectedParty = $(this).data('party');
+      const candidateName = $(this).data('name');
+      $('#selectedCandidate').text(candidateName + ' (' + selectedParty + ')');
+      $('#voteModal').modal('show');
+    });
+  }
+
+  function submitVote(party) {
+    $('#voteModal').modal('hide');
+    
+    // Show loading
+    $('.vote-button').prop('disabled', true).text('Processing...');
+
+    $.ajax({
+      url: '/api/vote',
+      method: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({
+        selectedCandidate: party
+      }),
+      success: function(response) {
+        if (response.success) {
+          showResult(true, response.message);
+        } else {
+          showResult(false, response.error, response.alreadyVoted);
+        }
+      },
+      error: function(xhr) {
+        const errorMsg = xhr.responseJSON ? xhr.responseJSON.error : 'An error occurred';
+        if (xhr.status === 401) {
+          alert('Session expired. Please login again.');
+          window.location.href = '/voter-login';
+        } else {
+          showResult(false, errorMsg);
+        }
+      },
+      complete: function() {
+        $('.vote-button').prop('disabled', false).text('Vote');
+      }
+    });
+  }
+
+  function showResult(success, message, alreadyVoted = false) {
+    const title = success ? 'Vote Successful!' : 'Vote Failed';
+    const icon = success ? 'success.png' : 'error.png';
+    
+    $('#resultTitle').text(title);
+    $('#resultBody').html(`
+      <img src="images/${icon}" width="70" height="70">
+      <h3 class="specialHead text-center" style="margin-top: 15px;">
+        <strong>${message}</strong>
+      </h3>
+    `);
+    
+    $('#resultModal').modal({
+      backdrop: 'static',
+      keyboard: false
+    }).modal('show');
+
+    if (success || alreadyVoted) {
+      // Disable all vote buttons
+      $('.vote-button').prop('disabled', true).removeClass('btn-success').addClass('btn-default').text('Voted');
+    }
+  }
+
+  function showError(message) {
+    $('#candidatesContainer').html(`
+      <div class="alert alert-danger">
+        <strong>Error:</strong> ${message}
+        <br><br>
+        <button class="btn btn-primary" onclick="loadCandidates()">
+          <span class="glyphicon glyphicon-refresh"></span> Retry
+        </button>
+      </div>
+    `);
+  }
+
+  function checkAuthentication() {
+    $.ajax({
+      url: '/api/voter/status',
+      method: 'GET',
+      success: function(response) {
+        if (response.success && response.authenticated) {
+          console.log('Voter authenticated:', response.voterId);
+        } else {
+          alert('Session expired. Please login again.');
+          window.location.href = '/voter_login.html?error=session_expired';
+        }
+      },
+      error: function() {
+        alert('Unable to verify session. Please login again.');
+        window.location.href = '/voter_login.html?error=session_error';
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>

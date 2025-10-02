@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add Voter</title>
+
+  <!-- Bootstrap -->
+  <link href="css/bootstrap.min.css" rel="stylesheet">
+  <link href='http://fonts.googleapis.com/css?family=Ubuntu' rel='stylesheet' type='text/css'>
+  <link href='http://fonts.googleapis.com/css?family=Raleway' rel='stylesheet' type='text/css'>
+  <link href='http://fonts.googleapis.com/css?family=Oswald' rel='stylesheet' type='text/css'>
+  <link href='http://fonts.googleapis.com/css?family=Roboto+Condensed' rel='stylesheet' type='text/css'>
+
+  <style>
+    .headerFont {
+      font-family: 'Ubuntu', sans-serif;
+      font-size: 24px;
+    }
+
+    .subFont {
+      font-family: 'Raleway', sans-serif;
+      font-size: 14px;
+    }
+
+    .specialHead {
+      font-family: 'Oswald', sans-serif;
+    }
+
+    .normalFont {
+      font-family: 'Roboto Condensed', sans-serif;
+    }
+
+    .container {
+      padding-top: 100px;
+    }
+
+    .auth-form {
+      border: 2px solid #ddd;
+      padding: 40px;
+      border-radius: 10px;
+      background-color: #f9f9f9;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      font-weight: bold;
+    }
+
+    .btn-add {
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .glyphicon-refresh-animate {
+      animation: spin 2s infinite linear;
+    }
+
+    @keyframes spin {
+      from { transform: scale(1) rotate(0deg); }
+      to { transform: scale(1) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <nav class="navbar navbar-default navbar-fixed-top navbar-inverse" role="navigation">
+    <div class="container">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#example-nav-collapse">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <div class="navbar-header">
+        <a href="cpanel.html" class="navbar-brand headerFont text-lg"><strong>ADD VOTER</strong></a>
+      </div>
+
+      <div class="collapse navbar-collapse" id="example-nav-collapse">
+        <ul class="nav navbar-nav">
+          <li><a href="cpanel.html"><span class="subFont"><strong>Control Panel</strong></span></a></li>
+          <li><a href="nomination.html"><span class="subFont"><strong>Candidates List</strong></span></a></li>
+          <li><a href="change-password.html"><span class="subFont"><strong>Change Password</strong></span></a></li>
+        </ul>
+        <a href="index.html" class="btn btn-success navbar-right navbar-btn"><span class="normalFont"><strong>Home</strong></span></a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="row">
+      <div class="col-sm-2"></div>
+      <div class="col-sm-8 auth-form">
+        <div class="auth-header">
+          <h2 class="specialHead">Add New Voter</h2>
+          <p class="text-muted">Add a new voter to the system</p>
+        </div>
+        <form id="addVoterForm">
+          <div class="row">
+            <div class="col-sm-6">
+              <div class="form-group">
+                <label for="voterId">Voter ID *</label>
+                <input type="text" id="voterId" name="voterId" placeholder="Enter unique voter ID" class="form-control" required>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="form-group">
+                <label for="fullName">Full Name *</label>
+                <input type="text" id="fullName" name="fullName" placeholder="Enter full name" class="form-control" required>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-sm-6">
+              <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Enter password (min 6 characters)" required minlength="6">
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="form-group">
+                <label for="confirmPassword">Confirm Password *</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" placeholder="Confirm password" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-sm-6">
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="Enter email address" class="form-control">
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter phone number" class="form-control">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter full address"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-success btn-add" id="addBtn">
+            <span class="glyphicon glyphicon-plus"></span> Add Voter
+          </button>
+          <div id="error" class="alert" style="display: none; margin-top: 15px;"></div>
+          <div id="loading" style="display: none; text-align: center; margin-top: 15px;">
+            <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span> Adding voter...
+          </div>
+        </form>
+      </div>
+      <div class="col-sm-2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="js/bootstrap.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    // Check if admin is authenticated
+    const adminToken = localStorage.getItem('adminToken');
+    if (!adminToken) {
+        alert('Access denied. Please login first.');
+        window.location.href = '/admin';
+        return;
+    }
+
+    $('#addVoterForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        const voterId = $('#voterId').val().trim();
+        const fullName = $('#fullName').val().trim();
+        const password = $('#password').val().trim();
+        const confirmPassword = $('#confirmPassword').val().trim();
+        const email = $('#email').val().trim();
+        const phone = $('#phone').val().trim();
+        const address = $('#address').val().trim();
+        
+        // Validation
+        if (!voterId || !fullName || !password || !confirmPassword) {
+            showError('All required fields must be filled');
+            return;
+        }
+        
+        if (password.length < 6) {
+            showError('Password must be at least 6 characters long');
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            showError('Password and confirm password do not match');
+            return;
+        }
+        
+        // Show loading state
+        $('#loading').show();
+        $('#addBtn').prop('disabled', true);
+        $('#error').hide();
+        
+        // Prepare data
+        const voterData = {
+            voterId: voterId,
+            fullName: fullName,
+            password: password,
+            email: email,
+            phone: phone,
+            address: address
+        };
+        
+        // Make API call (Note: This endpoint needs to be implemented in the backend)
+        $.ajax({
+            url: '/api/admin/add-voter',
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + adminToken,
+                'Content-Type': 'application/json'
+            },
+            data: JSON.stringify(voterData),
+            success: function(response) {
+                if (response.success) {
+                    showSuccess('Voter added successfully!');
+                    $('#addVoterForm')[0].reset();
+                } else {
+                    showError(response.error || 'Failed to add voter');
+                }
+            },
+            error: function(xhr) {
+                if (xhr.status === 401 || xhr.status === 403) {
+                    localStorage.removeItem('adminToken');
+                    alert('Session expired. Please login again.');
+                    window.location.href = '/admin';
+                } else if (xhr.status === 404) {
+                    showError('Add voter functionality not yet implemented in backend');
+                } else {
+                    const errorMsg = xhr.responseJSON ? xhr.responseJSON.error : 'Failed to add voter';
+                    showError(errorMsg);
+                }
+            },
+            complete: function() {
+                $('#loading').hide();
+                $('#addBtn').prop('disabled', false);
+            }
+        });
+    });
+    
+    // Real-time password confirmation validation
+    $('#confirmPassword').on('input', function() {
+        const password = $('#password').val();
+        const confirmPassword = $(this).val();
+        
+        if (confirmPassword && password !== confirmPassword) {
+            $(this).addClass('has-error');
+            $(this).next('.help-block').remove();
+            $(this).after('<span class="help-block text-danger">Passwords do not match</span>');
+        } else {
+            $(this).removeClass('has-error');
+            $(this).next('.help-block').remove();
+        }
+    });
+    
+    function showError(message) {
+        $('#error')
+            .removeClass('alert-success')
+            .addClass('alert-danger')
+            .html('<strong>Error:</strong> ' + message)
+            .show();
+    }
+    
+    function showSuccess(message) {
+        $('#error')
+            .removeClass('alert-danger')
+            .addClass('alert-success')
+            .html('<strong>Success:</strong> ' + message)
+            .show();
+    }
+});
+</script>
+
+</body>
+</html>

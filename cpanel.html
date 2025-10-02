@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control Panel</title>
+
+  <!-- Bootstrap -->
+  <link href="css/bootstrap.min.css" rel="stylesheet">
+
+  <link href='http://fonts.googleapis.com/css?family=Ubuntu' rel='stylesheet' type='text/css'>
+  <link href='http://fonts.googleapis.com/css?family=Raleway' rel='stylesheet' type='text/css'>
+  <link href='http://fonts.googleapis.com/css?family=Oswald' rel='stylesheet' type='text/css'>
+  <link href='http://fonts.googleapis.com/css?family=Roboto+Condensed' rel='stylesheet' type='text/css'>
+
+  <style>
+    .headerFont{
+      font-family: 'Ubuntu', sans-serif;
+      font-size: 24px;
+    }
+
+    .subFont{
+      font-family: 'Raleway', sans-serif;
+      font-size: 14px;
+    }
+    
+    .specialHead{
+      font-family: 'Oswald', sans-serif;
+    }
+
+    .normalFont{
+      font-family: 'Roboto Condensed', sans-serif;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 50px;
+    }
+
+    .glyphicon-refresh-animate {
+      animation: spin 2s infinite linear;
+    }
+
+    @keyframes spin {
+      from { transform: scale(1) rotate(0deg); }
+      to { transform: scale(1) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  
+<div class="container">
+  <nav class="navbar navbar-default navbar-fixed-top navbar-inverse" role="navigation">
+    <div class="container">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#example-nav-collapse">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <div class="navbar-header">
+        <a href="cpanel.html" class="navbar-brand headerFont text-lg"><strong>🏛️ Admin Dashboard - E-MATDAAN 2024</strong></a>
+      </div>
+
+      <div class="collapse navbar-collapse" id="example-nav-collapse">
+        <ul class="nav navbar-nav">
+          <li><a href="nomination.html"><span class="subFont"><strong><span class="glyphicon glyphicon-list"></span> Candidates</strong></span></a></li>
+          <li><a href="change-password.html"><span class="subFont"><strong><span class="glyphicon glyphicon-lock"></span> Password</strong></span></a></li>
+          <li><a href="add-voter.html"><span class="subFont"><strong><span class="glyphicon glyphicon-plus"></span> Add Voter</strong></span></a></li>
+        </ul>
+        
+        <span class="normalFont">
+          <button id="signOutBtn" class="btn btn-success navbar-right navbar-btn">
+            <span class="glyphicon glyphicon-log-out"></span>
+            <strong>Sign Out</strong>
+          </button>
+        </span>
+      </div>
+
+    </div> <!-- end of container -->
+  </nav>
+
+  <div class="container" style="padding:100px;">
+    <div class="row">
+      <div class="col-sm-12" style="border:2px solid gray;">
+        
+        <div class="page-header">
+          <h2 class="specialHead">CONTROL PANEL</h2><br>
+          <p class="normalFont">Vote Counts</p>
+        </div>
+        
+        <div class="col-sm-12" id="statisticsContainer">
+          <div class="loading">
+            <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+            <p>Loading statistics...</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+<!-- Include all compiled plugins (below), or include individual files as needed -->
+<script src="js/bootstrap.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    // Check if admin is authenticated
+    const adminToken = localStorage.getItem('adminToken');
+    if (!adminToken) {
+        alert('Access denied. Please login first.');
+        window.location.href = '/admin';
+        return;
+    }
+
+    // Load statistics
+    loadStatistics();
+
+    // Sign out functionality
+    $('#signOutBtn').on('click', function() {
+        localStorage.removeItem('adminToken');
+        window.location.href = '/';
+    });
+
+    function loadStatistics() {
+        $.ajax({
+            url: '/api/admin/statistics',
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + adminToken
+            },
+            success: function(response) {
+                if (response.success) {
+                    displayStatistics(response.statistics, response.candidateNames, response.totalVotes);
+                } else {
+                    showError('Failed to load statistics');
+                }
+            },
+            error: function(xhr) {
+                if (xhr.status === 401 || xhr.status === 403) {
+                    localStorage.removeItem('adminToken');
+                    alert('Session expired. Please login again.');
+                    window.location.href = '/admin';
+                } else {
+                    showError('Failed to load statistics');
+                }
+            }
+        });
+    }
+
+    function displayStatistics(stats, candidateNames, totalVotes) {
+        let html = '';
+        
+        const parties = ['BJP', 'INC', 'UPP', 'BSP'];
+        const colors = ['success', 'primary', 'info', 'warning'];
+        
+        parties.forEach((party, index) => {
+            const votes = stats[party] || 0;
+            const percentage = totalVotes > 0 ? (votes / totalVotes * 100) : 0;
+            const candidateName = candidateNames[party] || 'Unknown Candidate';
+            
+            html += `
+                <strong>${candidateName}</strong><br>
+                <div class="progress">
+                    <div class="progress-bar progress-bar-${colors[index]}" role="progressbar" 
+                         aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100" 
+                         style="width: ${percentage}%">
+                        <span class="sr-only">${party}</span>
+                    </div>
+                </div>
+                <span class="normalFont">${party} Total Votes: ${votes}</span><br><br>
+            `;
+        });
+        
+        html += `
+            <hr>
+            <strong>Total Number of Votes</strong><br>
+            <div class="text-primary">
+                <h3 class="normalFont">VOTES : ${totalVotes}</h3>
+            </div>
+        `;
+        
+        $('#statisticsContainer').html(html);
+    }
+
+    function showError(message) {
+        $('#statisticsContainer').html(`
+            <div class="alert alert-danger">
+                <strong>Error:</strong> ${message}
+                <br><br>
+                <button class="btn btn-primary" onclick="loadStatistics()">
+                    <span class="glyphicon glyphicon-refresh"></span> Retry
+                </button>
+            </div>
+        `);
+    }
+});
+</script>
+
+</body>
+</html>
